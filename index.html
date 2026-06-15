@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医学生转行岗位匹配测评</title>
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-dark: #3730A3;
+  --accent: #06B6D4;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --text-secondary: #64748B;
+  --border: #E2E8F0;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Progress Bar */
+.progress-container {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.progress-bar-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+.progress-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: color 0.3s;
+}
+.progress-step.active { color: var(--primary); font-weight: 600; }
+.progress-step.done { color: var(--success); }
+.step-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  background: var(--border); color: var(--text-secondary);
+  transition: all 0.3s;
+}
+.progress-step.active .step-num { background: var(--primary); color: white; }
+.progress-step.done .step-num { background: var(--success); color: white; }
+.progress-track {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* Main Container */
+.main-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* Module Header */
+.module-header {
+  margin-bottom: 28px;
+  padding: 24px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: var(--radius);
+  color: white;
+}
+.module-header h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.module-header p {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.module-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* Question Card */
+.question-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+}
+.question-card.answered { border-color: var(--success); }
+.question-card .q-number {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.question-card .q-text {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  display: inline;
+}
+.question-card .q-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  margin-left: 36px;
+  margin-bottom: 12px;
+}
+.options-group { margin-left: 36px; }
+.option-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  font-size: 14px;
+}
+.option-item:hover { background: #F1F5F9; }
+.option-item.selected {
+  background: #EEF2FF;
+  border-color: var(--primary-light);
+}
+.option-item.multi-selected {
+  background: #EEF2FF;
+  border-color: var(--primary-light);
+}
+.option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 10px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.option-item.selected .option-letter,
+.option-item.multi-selected .option-letter {
+  background: var(--primary);
+  color: white;
+}
+.option-text { flex: 1; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-primary:disabled { background: var(--text-secondary); cursor: not-allowed; transform: none; }
+.btn-outline {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { background: #F1F5F9; }
+
+/* Results Page */
+.results-header {
+  text-align: center;
+  margin-bottom: 36px;
+  padding: 32px;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED, #06B6D4);
+  border-radius: var(--radius);
+  color: white;
+}
+.results-header h1 { font-size: 24px; margin-bottom: 8px; }
+.results-header p { opacity: 0.85; font-size: 14px; }
+
+/* Dimension Radar */
+.dimension-section {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.dimension-section h3 {
+  font-size: 17px;
+  margin-bottom: 16px;
+  color: var(--primary-dark);
+}
+.dimension-bars { display: flex; flex-direction: column; gap: 12px; }
+.dim-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dim-label {
+  width: 90px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  flex-shrink: 0;
+}
+.dim-bar-track {
+  flex: 1;
+  height: 20px;
+  background: #F1F5F9;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 1s ease;
+  position: relative;
+}
+.dim-bar-fill::after {
+  content: attr(data-score);
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+}
+.dim-value {
+  width: 36px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Job Recommendation Cards */
+.job-reco-section { margin-bottom: 24px; }
+.job-reco-section h3 {
+  font-size: 17px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.job-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.job-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.job-card .rank-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  border-radius: 0 0 12px 0;
+}
+.rank-1 { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.rank-2 { background: linear-gradient(135deg, #94A3B8, #64748B); }
+.rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); }
+.rank-other { background: var(--text-secondary); }
+
+.job-card .card-main { margin-left: 44px; }
+.job-card .job-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.job-card .job-category {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: #F1F5F9;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.match-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.match-score.high { color: var(--success); }
+.match-score.medium { color: var(--warning); }
+.match-score.low { color: var(--danger); }
+.match-bar {
+  width: 80px; height: 6px;
+  background: #E2E8F0;
+  border-radius: 3px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.match-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.job-card .job-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.job-card .job-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.job-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #EEF2FF;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* Job Detail Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content {
+  background: var(--card);
+  border-radius: var(--radius);
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 32px;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px);
+  transition: transform 0.3s;
+}
+.modal-overlay.active .modal-content { transform: translateY(0); }
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #F1F5F9;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.modal-close:hover { background: #E2E8F0; }
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.modal-category {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.modal-section {
+  margin-bottom: 20px;
+}
+.modal-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+.modal-section p {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.modal-dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.modal-dim-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.modal-dim-label { color: var(--text-secondary); width: 70px; }
+.modal-dim-dots {
+  display: flex;
+  gap: 3px;
+}
+.modal-dim-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #E2E8F0;
+}
+.modal-dim-dot.filled { background: var(--primary); }
+
+/* Welcome Page */
+.welcome-page {
+  text-align: center;
+  padding: 60px 20px;
+}
+.welcome-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+.welcome-page h1 {
+  font-size: 28px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.welcome-page .subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Disclaimer */
+.disclaimer-box {
+  margin: 0 auto 28px;
+  max-width: 620px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  text-align: left;
+  overflow: hidden;
+}
+.disclaimer-title {
+  background: #FEF3C7;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #92400E;
+  border-bottom: 1px solid #FDE68A;
+}
+.disclaimer-body {
+  padding: 14px 18px;
+  font-size: 13px;
+  color: #78350F;
+  line-height: 1.8;
+}
+.disclaimer-body p {
+  margin-bottom: 8px;
+}
+.disclaimer-body p:last-child { margin-bottom: 0; }
+.disclaimer-body strong { color: #92400E; }
+.disclaimer-hope {
+  text-align: center;
+  font-weight: 500;
+  color: #B45309;
+  margin-top: 4px;
+}
+
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto 36px;
+}
+.feature-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.feature-card .fc-icon { font-size: 28px; margin-bottom: 8px; }
+.feature-card .fc-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.feature-card .fc-desc { font-size: 11px; color: var(--text-secondary); }
+
+/* Hidden pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Category section title in results */
+.category-group {
+  margin-bottom: 28px;
+}
+.category-group-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 14px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .main-container { padding: 16px 16px 60px; }
+  .feature-cards { grid-template-columns: 1fr; }
+  .modal-dims { grid-template-columns: 1fr; }
+  .dim-label { width: 70px; font-size: 12px; }
+  .job-card .card-main { margin-left: 36px; }
+  .summary-cards { grid-template-columns: repeat(3, 1fr); }
+  .summary-card { padding: 10px 4px; }
+  .summary-card .sc-value { font-size: 18px; }
+  .results-header { flex-direction: column; text-align: center; }
+  .results-header h1 { font-size: 18px; }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Summary card */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.summary-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.summary-card .sc-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.summary-card .sc-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Layer tag */
+.layer-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+.layer-entry { background: #DBEAFE; color: #1E40AF; }
+.layer-main { background: #D1FAE5; color: #065F46; }
+.layer-growth { background: #FEF3C7; color: #92400E; }
+.layer-expert { background: #FCE7F3; color: #9D174D; }
+
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-container" id="progressBar" style="display:none;">
+  <div class="progress-bar-wrapper">
+    <div class="progress-steps">
+      <div class="progress-step active" data-step="0"><span class="step-num">1</span>基本信息</div>
+      <div class="progress-step" data-step="1"><span class="step-num">2</span>性格特质</div>
+      <div class="progress-step" data-step="2"><span class="step-num">3</span>能力自评</div>
+      <div class="progress-step" data-step="3"><span class="step-num">4</span>职业期望</div>
+      <div class="progress-step" data-step="4"><span class="step-num">5</span>兴趣偏好</div>
+      <div class="progress-step" data-step="5"><span class="step-num">6</span>结果</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- Welcome Page -->
+<div class="main-container">
+<div class="page active" id="pageWelcome">
+  <div class="welcome-page">
+    <div class="welcome-icon">🩺</div>
+    <h1>医学生转行岗位匹配测评</h1>
+    <p class="subtitle">基于8大类60个非医师岗位知识库，通过5个维度27道题的综合评估，为你匹配最适合的转行方向</p>
+    <div class="disclaimer-box">
+      <div class="disclaimer-title">⚠️ 免责声明</div>
+      <div class="disclaimer-body">
+        <p>本测试由 <strong>@鱼堡说医药 @咸鱼堡的医药海滩</strong> 制作，主要面向正在犹豫是否继续从医、正在考虑转行，或希望了解医学背景还能进入哪些行业岗位的医学生、规培生、医生及医疗相关专业同学。</p>
+        <p>在开始测试前，需要先说明一点：<strong>这个测试只是辅助工具</strong>，它能做的，是根据你的专业背景、学历阶段、能力特征、性格偏好、职业期待等信息，帮你筛选出相对更值得探索、匹配度更高的转行方向。</p>
+        <p>但<strong>最终能否获得面试机会或成功入职</strong>，仍然会受到很多现实因素影响，包括你的学历背景、实习经历、项目经验、专业能力、简历质量、面试表现，以及企业当下的招聘需求和市场竞争情况。</p>
+        <p>尤其是在当前就业环境下，很多医疗健康行业岗位已经出现了<strong>学历门槛上移、经验要求提高、竞争人数增加</strong>等情况。你在招聘网站上看到的要求可能写着"本科及以上"，但实际进入面试、甚至最终被录用的候选人，可能已经是硕士、博士，或者拥有更相关的实习和项目经历。</p>
+        <p>所以请务必在获得测试结果后，<strong>多咨询相关行业从业者</strong>，结合真实招聘JD、目标岗位要求、个人履历条件和长期职业规划，做更全面的判断。</p>
+        <p class="disclaimer-hope">希望这份测试能帮助你迈出转行第一步 ❤️</p>
+      </div>
+    </div>
+    <div class="feature-cards">
+      <div class="feature-card">
+        <div class="fc-icon">📋</div>
+        <div class="fc-title">27道精选题目</div>
+        <div class="fc-desc">覆盖背景、性格、能力、期望、兴趣5大维度</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🎯</div>
+        <div class="fc-title">60个岗位匹配</div>
+        <div class="fc-desc">8大类非医师岗位精准推荐</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📊</div>
+        <div class="fc-title">维度画像分析</div>
+        <div class="fc-desc">10维能力画像，洞察你的优势方向</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()" style="font-size:17px;padding:14px 48px;">
+      开始测评 →
+    </button>
+    <p style="margin-top:16px;font-size:12px;color:var(--text-secondary);">约需5-8分钟 · 结果即时生成</p>
+  </div>
+</div>
+
+<!-- Quiz Pages -->
+<div class="page" id="pageQuiz"></div>
+
+<!-- Results Page -->
+<div class="page" id="pageResults"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="jobModal">
+  <div class="modal-content" id="modalBody">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA: 60 Jobs with Dimension Scores
+// ============================================================
+// Dimensions (0-5):
+// med = 医学背景要求  com = 沟通表达  wri = 写作英文
+// str = 抗压出差  dat = 数据分析  pm = 项目管理
+// lrn = 学习创新  det = 细节规范  bus = 商业敏感  srv = 服务意识
+
+const JOBS = [
+  // === 一、临床研发与临床试验类 (10) ===
+  {id:1,name:"临床医学经理 / Clinical Scientist",cat:"临床研发与临床试验",bg:"临床医学、肿瘤、免疫、心血管、神经等",jd:"参与临床开发策略、试验方案设计、医学监查、数据解读、安全性医学判断",req:"硕士/博士优先；熟悉GCP、临床试验、疾病领域；英文文献能力强",layer:"growth",med:5,com:3,wri:4,str:4,dat:3,pm:3,lrn:4,det:4,bus:2,srv:1},
+  {id:2,name:"医学监查 / Medical Monitor",cat:"临床研发与临床试验",bg:"临床医生、住院医、主治、博士",jd:"从医学角度审核入排标准、SAE、方案偏离、疗效和安全性数据",req:"临床经验强；熟悉诊疗路径和临床研究流程",layer:"growth",med:5,com:3,wri:3,str:3,dat:3,pm:2,lrn:3,det:5,bus:1,srv:1},
+  {id:3,name:"CRA / 临床监查员",cat:"临床研发与临床试验",bg:"临床、药学、护理、生命科学",jd:"研究中心筛选、伦理递交、启动、监查、关闭、数据核查、文件管理",req:"本科以上；熟悉GCP；沟通强；能接受出差",layer:"main",med:3,com:4,wri:2,str:5,dat:2,pm:3,lrn:3,det:4,bus:1,srv:2},
+  {id:4,name:"CRC / 临床研究协调员",cat:"临床研发与临床试验",bg:"护理、药学、临床、检验",jd:"协助研究者筛选入组、随访、样本处理、药物管理、CRF填写、文件归档",req:"门槛相对低；细致、沟通好；适合应届/低年资转入",layer:"entry",med:3,com:3,wri:2,str:3,dat:1,pm:2,lrn:3,det:4,bus:0,srv:3},
+  {id:5,name:"临床项目经理 / CPM",cat:"临床研发与临床试验",bg:"CRA进阶、临床运营经验者",jd:"管理临床试验进度、质量、预算、供应商、中心关系和风险",req:"临床试验经验；项目管理能力；熟悉GCP和法规",layer:"expert",med:3,com:4,wri:2,str:4,dat:2,pm:5,lrn:3,det:3,bus:2,srv:1},
+  {id:6,name:"CTA / 临床试验助理",cat:"临床研发与临床试验",bg:"医学、药学、生命科学应届生",jd:"协助项目文档、合同、伦理资料、会议安排、系统录入",req:"细致、Office熟练；适合新人入门",layer:"entry",med:2,com:2,wri:2,str:2,dat:1,pm:2,lrn:3,det:5,bus:0,srv:1},
+  {id:7,name:"医学写作 / Medical Writer",cat:"临床研发与临床试验",bg:"医学、药学、生物、公卫",jd:"撰写试验方案、CSR、研究者手册、知情同意书、CTD、申报材料、论文摘要",req:"英文强；文献能力强；熟悉ICH、GCP、NMPA/FDA/EMA要求",layer:"main",med:4,com:2,wri:5,str:2,dat:2,pm:2,lrn:4,det:5,bus:1,srv:0},
+  {id:8,name:"临床数据管理 / CDM",cat:"临床研发与临床试验",bg:"医学、药学、公卫、统计、护理",jd:"设计CRF/eCRF、数据管理计划、Query管理、数据清理、锁库",req:"细致；熟悉临床试验；CDISC、MedDRA、SAS/R/SQL加分",layer:"main",med:3,com:2,wri:2,str:2,dat:4,pm:2,lrn:3,det:5,bus:0,srv:0},
+  {id:9,name:"医学编码 / Medical Coding",cat:"临床研发与临床试验",bg:"医学、药学、护理、公卫",jd:"将AE、疾病诊断、合并用药编码到MedDRA、WHO Drug、ICD等体系",req:"医学术语扎实；细致；熟悉编码词典",layer:"entry",med:3,com:1,wri:2,str:1,dat:2,pm:1,lrn:3,det:5,bus:0,srv:0},
+  {id:10,name:"生物统计 / 临床统计",cat:"临床研发与临床试验",bg:"公卫、流统、生统、医学统计",jd:"样本量估算、统计分析计划、安全性/有效性分析、统计报告",req:"SAS/R/Python；统计基础强；了解临床试验",layer:"growth",med:2,com:2,wri:3,str:2,dat:5,pm:2,lrn:4,det:4,bus:1,srv:0},
+
+  // === 二、药企医学事务与学术支持类 (8) ===
+  {id:11,name:"MSL / 医学科学联络官",cat:"药企医学事务与学术支持",bg:"临床、药学、生物、基础医学",jd:"维护KOL，传递医学证据，组织学术会议，收集医学洞察，支持研究者发起研究",req:"硕士/博士常见；文献能力、演讲能力、沟通能力强；能出差",layer:"main",med:4,com:5,wri:3,str:5,dat:2,pm:2,lrn:3,det:3,bus:2,srv:2},
+  {id:12,name:"医学经理 / Medical Manager",cat:"药企医学事务与学术支持",bg:"临床、药学、生命科学",jd:"制定医学策略、审阅材料、支持品牌策略、设计医学教育项目、管理MSL",req:"治疗领域经验；英文能力；跨部门协作",layer:"growth",med:4,com:4,wri:4,str:3,dat:2,pm:4,lrn:3,det:3,bus:3,srv:1},
+  {id:13,name:"医学顾问 / Medical Advisor",cat:"药企医学事务与学术支持",bg:"临床经验强、专科背景深",jd:"为产品、临床研究、市场策略、患者教育、医学材料提供专业判断",req:"临床医学背景优先；文献评价、医学审核、专家沟通",layer:"expert",med:5,com:4,wri:3,str:3,dat:2,pm:2,lrn:3,det:3,bus:2,srv:1},
+  {id:14,name:"医学信息专员 / Medical Information",cat:"药企医学事务与学术支持",bg:"医学、药学、护理",jd:"回答医生/患者/内部团队关于药品适应症、用法、安全性、证据的问题",req:"文献检索、合规表达、医学问答库建设",layer:"entry",med:3,com:3,wri:3,str:2,dat:1,pm:1,lrn:3,det:4,bus:1,srv:2},
+  {id:15,name:"医学信息沟通专员 / 学术推广",cat:"药企医学事务与学术支持",bg:"医学、药学、生命科学",jd:"向医生传递产品信息，开展学术拜访，组织科室会/学术会，收集反馈",req:"沟通强、抗压强；有销售/指标属性",layer:"main",med:3,com:5,wri:2,str:5,dat:1,pm:2,lrn:3,det:2,bus:3,srv:2},
+  {id:16,name:"医学培训经理 / Medical Trainer",cat:"药企医学事务与学术支持",bg:"医学、药学、护理",jd:"给销售、市场、经销商、医生或药店人员做产品医学培训",req:"讲课能力强；PPT能力强；能把复杂医学知识讲清楚",layer:"growth",med:3,com:5,wri:3,str:3,dat:1,pm:3,lrn:3,det:2,bus:2,srv:2},
+  {id:17,name:"医学教育 / Professional Education",cat:"药企医学事务与学术支持",bg:"临床、器械、药学、护理",jd:"设计医生教育项目、专家培训、规范化课程、病例讨论、学术会议",req:"项目管理、专家沟通、医学内容转译能力",layer:"growth",med:3,com:4,wri:3,str:3,dat:1,pm:4,lrn:3,det:2,bus:2,srv:2},
+  {id:18,name:"诊断医学顾问 / Diagnostic Medical Advisor",cat:"药企医学事务与学术支持",bg:"检验、病理、肿瘤、分子诊断",jd:"支持伴随诊断、检测路径、专家教育、诊断策略和内部培训",req:"肿瘤/病理/检验/分子诊断知识；KOL沟通能力",layer:"growth",med:4,com:4,wri:3,str:3,dat:2,pm:2,lrn:4,det:3,bus:2,srv:1},
+
+  // === 三、注册、法规、质量与药物安全类 (8) ===
+  {id:19,name:"药品注册 / Regulatory Affairs",cat:"注册法规质量与药物安全",bg:"药学、临床、生物、基础医学",jd:"撰写、整理、审核IND/NDA/BLA/补充申请/变更资料，跟进审评",req:"熟悉NMPA、CTD/eCTD、ICH；英文和文档能力强",layer:"main",med:3,com:2,wri:5,str:2,dat:2,pm:3,lrn:4,det:5,bus:1,srv:0},
+  {id:20,name:"医疗器械注册",cat:"注册法规质量与药物安全",bg:"医学、检验、生物医学工程、材料、药学",jd:"编写器械注册文件，递交资料，跟进检测、审评、注册证维护",req:"熟悉器械分类、临床评价、检测标准、ISO13485加分",layer:"main",med:3,com:2,wri:4,str:2,dat:2,pm:3,lrn:4,det:5,bus:1,srv:0},
+  {id:21,name:"药物警戒 / PV Specialist",cat:"注册法规质量与药物安全",bg:"医学、药学、护理、流行病学",jd:"收集、录入、评估不良反应，处理ICSR，文献检索，安全性报告递交",req:"熟悉PV法规、MedDRA、Argus/ArisG加分",layer:"main",med:3,com:2,wri:3,str:2,dat:2,pm:2,lrn:3,det:5,bus:0,srv:0},
+  {id:22,name:"安全性医学审核 / Safety Physician",cat:"注册法规质量与药物安全",bg:"临床医生、药学博士",jd:"医学审核SAE/SUSAR，判断因果关系、严重性、预期性，参与信号检测",req:"临床经验强；英文医学写作；药物安全法规",layer:"expert",med:5,com:2,wri:4,str:2,dat:3,pm:2,lrn:3,det:5,bus:1,srv:0},
+  {id:23,name:"临床质控 / Clinical QC",cat:"注册法规质量与药物安全",bg:"CRA、CRC、医学/药学背景",jd:"审核临床试验文件、数据一致性、方案偏离、知情同意、伦理资料",req:"熟悉GCP、临床试验流程；适合CRA/CRC转中后台",layer:"main",med:3,com:2,wri:2,str:2,dat:2,pm:2,lrn:3,det:5,bus:0,srv:0},
+  {id:24,name:"GCP QA / 临床质量保证",cat:"注册法规质量与药物安全",bg:"CRA、PM、QC进阶",jd:"建立临床质量体系，执行稽查、供应商审计、CAPA、SOP管理",req:"GCP/ICH/NMPA法规；审计经验",layer:"growth",med:3,com:3,wri:2,str:3,dat:2,pm:4,lrn:3,det:5,bus:1,srv:0},
+  {id:25,name:"GMP QA / 药品生产质量",cat:"注册法规质量与药物安全",bg:"药学、生物制药、检验",jd:"生产质量监控、偏差/OOS/CAPA、批记录审核、供应商管理",req:"熟悉GMP、质量体系、生产流程",layer:"main",med:2,com:2,wri:2,str:2,dat:2,pm:3,lrn:3,det:5,bus:1,srv:0},
+  {id:26,name:"医药合规 / Medical Compliance",cat:"注册法规质量与药物安全",bg:"医学、药学、法务复合背景",jd:"审核学术活动、推广材料、患者项目、第三方合作和医生互动合规性",req:"熟悉医药行业合规、反商业贿赂、SOP",layer:"growth",med:3,com:3,wri:3,str:2,dat:1,pm:3,lrn:3,det:5,bus:2,srv:0},
+
+  // === 四、市场准入、HEOR、商业化与战略类 (7) ===
+  {id:27,name:"市场准入 / Market Access",cat:"市场准入HEOR商业化与战略",bg:"医学、药学、公卫、卫生经济学",jd:"分析医保、集采、准入政策，制定医保/医院/商保准入策略",req:"政策理解、项目管理、支付方思维、沟通能力",layer:"growth",med:3,com:4,wri:3,str:3,dat:2,pm:4,lrn:4,det:3,bus:5,srv:1},
+  {id:28,name:"HEOR / 药物经济学",cat:"市场准入HEOR商业化与战略",bg:"公卫、卫生经济、流统、药学",jd:"成本效果分析、预算影响分析、RWE研究，支持医保谈判和准入",req:"药经模型、R/SAS/Excel、统计、政策理解",layer:"growth",med:2,com:3,wri:3,str:2,dat:5,pm:2,lrn:4,det:3,bus:4,srv:0},
+  {id:29,name:"真实世界研究 / RWE Researcher",cat:"市场准入HEOR商业化与战略",bg:"临床、公卫、流统、药学",jd:"设计真实世界研究，分析RWD，输出证据报告，支持监管/准入/医保",req:"研究设计、统计分析、数据库使用、医学写作",layer:"growth",med:3,com:2,wri:4,str:2,dat:5,pm:3,lrn:4,det:3,bus:3,srv:0},
+  {id:30,name:"医药产品经理 / Brand Manager",cat:"市场准入HEOR商业化与战略",bg:"医学、药学、市场营销",jd:"市场调研、产品定位、品牌策略、上市计划、推广材料、KOL维护",req:"PPT、市场分析、商业敏感度、医学理解",layer:"growth",med:3,com:4,wri:3,str:4,dat:2,pm:4,lrn:4,det:2,bus:5,srv:1},
+  {id:31,name:"医药市场专员 / Marketing Associate",cat:"市场准入HEOR商业化与战略",bg:"医药相关应届生",jd:"协助市场调研、会议执行、物料制作、竞品信息收集、销售支持",req:"PPT、Excel、沟通执行力；适合转市场入口",layer:"entry",med:2,com:3,wri:2,str:3,dat:1,pm:2,lrn:3,det:2,bus:4,srv:1},
+  {id:32,name:"医药BD / License-in/out",cat:"市场准入HEOR商业化与战略",bg:"医学、药学、生物、英语强",jd:"项目寻找、管线评估、竞品调研、尽调、合作谈判、联盟管理",req:"英文、商业分析、研发全流程理解、交易意识",layer:"expert",med:3,com:4,wri:4,str:4,dat:2,pm:3,lrn:4,det:3,bus:5,srv:0},
+  {id:33,name:"医药战略 / 竞品分析 / CI",cat:"市场准入HEOR商业化与战略",bg:"医学、药学、生物、公卫",jd:"分析疾病领域、管线格局、临床数据、市场规模、竞争格局",req:"文献和数据库检索、PPT、英文、战略分析框架",layer:"expert",med:3,com:3,wri:4,str:3,dat:3,pm:2,lrn:4,det:3,bus:5,srv:0},
+
+  // === 五、医疗器械、IVD与诊断类 (7) ===
+  {id:34,name:"临床应用专员 / Clinical Application Specialist",cat:"医疗器械IVD与诊断",bg:"影像、检验、护理、临床、康复",jd:"装机培训、临床使用指导、产品演示、客户问题反馈、科室应用支持",req:"对应专科知识；沟通强；能出差",layer:"main",med:3,com:4,wri:2,str:5,dat:1,pm:2,lrn:3,det:2,bus:2,srv:3},
+  {id:35,name:"器械产品经理",cat:"医疗器械IVD与诊断",bg:"临床、检验、影像、生物医学工程",jd:"产品规划、市场调研、竞品分析、需求定义、上市策略、培训材料",req:"懂科室流程、产品思维、项目管理",layer:"growth",med:3,com:4,wri:3,str:3,dat:2,pm:4,lrn:4,det:2,bus:4,srv:1},
+  {id:36,name:"器械临床试验专员 / 器械CRA",cat:"医疗器械IVD与诊断",bg:"临床、护理、检验、器械",jd:"器械临床试验中心启动、受试者入组、数据核查、试验文件和注册支持",req:"熟悉器械GCP、临床评价、注册路径",layer:"main",med:3,com:3,wri:2,str:4,dat:2,pm:3,lrn:3,det:4,bus:1,srv:1},
+  {id:37,name:"IVD产品专员 / 诊断产品专员",cat:"医疗器械IVD与诊断",bg:"检验、分子生物、病理、临床",jd:"支持检测试剂、诊断平台、伴随诊断产品的市场、培训和医学资料",req:"检验、分子诊断、感染、肿瘤知识",layer:"main",med:3,com:3,wri:2,str:3,dat:1,pm:2,lrn:3,det:2,bus:3,srv:1},
+  {id:38,name:"专业教育 / 医生培训项目经理",cat:"医疗器械IVD与诊断",bg:"临床、护理、外科、重症、器械",jd:"设计医生培训课程、操作培训、专家项目、病例讨论、学术会议",req:"项目管理、专家沟通、课程设计、出差",layer:"growth",med:3,com:4,wri:3,str:4,dat:1,pm:4,lrn:3,det:2,bus:2,srv:2},
+  {id:39,name:"器械质量体系 / QMS",cat:"医疗器械IVD与诊断",bg:"器械、检验、药学、生物医学工程",jd:"维护质量体系、文件控制、供应商审核、CAPA、内审、注册检查支持",req:"ISO13485、GMP、法规标准",layer:"main",med:2,com:2,wri:2,str:2,dat:2,pm:3,lrn:3,det:5,bus:1,srv:0},
+  {id:40,name:"手术跟台 / 术式支持 Specialist",cat:"医疗器械IVD与诊断",bg:"临床、护理、骨科、外科、器械",jd:"在手术室支持医生使用器械，协助产品操作、术前术后沟通、问题反馈",req:"手术室流程、无菌观念、抗压、沟通能力",layer:"entry",med:3,com:4,wri:1,str:5,dat:0,pm:1,lrn:3,det:2,bus:1,srv:3},
+
+  // === 六、医疗AI、互联网医疗与医疗信息化类 (6) ===
+  {id:41,name:"医疗AI医学产品经理",cat:"医疗AI互联网医疗与医疗信息化",bg:"临床医学、医学信息学、公卫",jd:"医疗AI产品需求分析、临床流程设计、模型验证、用户反馈、产品迭代",req:"临床知识、产品思维、逻辑能力、AI工具理解",layer:"growth",med:4,com:3,wri:3,str:3,dat:3,pm:4,lrn:5,det:2,bus:3,srv:1},
+  {id:42,name:"医学知识工程师 / 医学知识图谱",cat:"医疗AI互联网医疗与医疗信息化",bg:"医学、药学、信息学",jd:"整理疾病、症状、检查、药品、指南、路径，构建医学知识库/知识图谱",req:"医学术语、指南理解、结构化思维",layer:"main",med:4,com:2,wri:3,str:2,dat:3,pm:2,lrn:5,det:4,bus:1,srv:0},
+  {id:43,name:"医学数据标注 / 标注质控",cat:"医疗AI互联网医疗与医疗信息化",bg:"医学生、低年资医生、影像/病理/药学",jd:"标注病历、问答、影像、病理、药品、指南文本，审核标注质量",req:"医学准确性、细致、理解标注规则",layer:"entry",med:3,com:1,wri:2,str:1,dat:2,pm:1,lrn:3,det:5,bus:0,srv:0},
+  {id:44,name:"医疗大模型评测 / AI医学安全评估",cat:"医疗AI互联网医疗与医疗信息化",bg:"临床、药学、公卫、医学编辑",jd:"评估模型医学回答准确性、完整性、安全性、证据引用，设计测试集",req:"循证医学、指南、医学写作、Prompt/评测框架",layer:"growth",med:4,com:2,wri:4,str:2,dat:3,pm:2,lrn:5,det:4,bus:2,srv:0},
+  {id:45,name:"互联网医疗医学运营",cat:"医疗AI互联网医疗与医疗信息化",bg:"临床、护理、公卫、药学",jd:"在线问诊流程、患者随访、健康管理路径、医生运营、疾病管理项目",req:"运营能力、医学沟通、数据意识",layer:"entry",med:3,com:3,wri:2,str:3,dat:2,pm:3,lrn:4,det:2,bus:2,srv:4},
+  {id:46,name:"医疗信息化产品经理 / HIS/EMR/CDSS",cat:"医疗AI互联网医疗与医疗信息化",bg:"临床、病案、信息管理、计算机复合背景",jd:"设计电子病历、临床路径、质控系统、医保控费、CDSS、DRG/DIP系统",req:"医院流程、病历结构、医保规则、PRD能力",layer:"growth",med:3,com:3,wri:3,str:3,dat:3,pm:4,lrn:5,det:3,bus:3,srv:1},
+
+  // === 七、保险、支付、医院管理与健康管理类 (6) ===
+  {id:47,name:"医学核保 / 医学核赔",cat:"保险支付医院管理与健康管理",bg:"临床、药学、护理、中医、基础医学",jd:"审核健康风险、病历、诊疗合理性、既往症、理赔责任",req:"医学知识、病历阅读、风险判断、保险规则",layer:"main",med:4,com:2,wri:2,str:2,dat:2,pm:1,lrn:2,det:5,bus:1,srv:2},
+  {id:48,name:"医疗险理赔调查 / 医疗审核",cat:"保险支付医院管理与健康管理",bg:"临床、护理、医保、病案",jd:"审核病历、费用清单、诊疗合理性、责任免除、骗保风险",req:"医保目录、费用审核、沟通能力",layer:"main",med:4,com:3,wri:2,str:2,dat:2,pm:1,lrn:2,det:5,bus:1,srv:2},
+  {id:49,name:"健康管理师 / 医学顾问",cat:"保险支付医院管理与健康管理",bg:"临床、护理、公卫、营养、慢病管理",jd:"解读体检报告、制定健康管理方案、慢病随访、健康咨询",req:"常见病/慢病知识、服务意识、沟通能力",layer:"entry",med:3,com:4,wri:2,str:2,dat:1,pm:2,lrn:2,det:2,bus:1,srv:5},
+  {id:50,name:"患者服务 / 患者教育项目",cat:"保险支付医院管理与健康管理",bg:"护理、临床、药学、公卫",jd:"患者入组、用药教育、随访提醒、依从性管理、患教活动",req:"共情能力、项目执行、合规意识",layer:"entry",med:2,com:4,wri:2,str:3,dat:1,pm:3,lrn:2,det:2,bus:1,srv:5},
+  {id:51,name:"病案编码员 / ICD编码",cat:"保险支付医院管理与健康管理",bg:"临床、护理、病案信息管理",jd:"对诊断、手术、操作进行ICD编码，审核病案首页，支持医保结算",req:"医学术语、病历理解、ICD编码、医保政策",layer:"entry",med:3,com:1,wri:2,str:1,dat:2,pm:1,lrn:2,det:5,bus:1,srv:0},
+  {id:52,name:"DRG/DIP医学顾问 / 医保控费顾问",cat:"保险支付医院管理与健康管理",bg:"临床、病案、医保、公卫",jd:"分析病案首页、医保结算清单、费用结构，优化入组和控费",req:"ICD编码、医保支付、临床路径、数据分析",layer:"growth",med:3,com:3,wri:2,str:2,dat:4,pm:2,lrn:4,det:4,bus:3,srv:1},
+
+  // === 八、医学内容、教育、咨询与研究类 (8) ===
+  {id:53,name:"医学编辑 / 学术编辑",cat:"医学内容教育咨询与研究",bg:"临床、药学、生物、公卫",jd:"医学稿件初审、送审、编辑加工、专家约稿、专题策划",req:"医学写作、文献能力、英文、专家沟通",layer:"main",med:3,com:3,wri:5,str:2,dat:1,pm:2,lrn:3,det:4,bus:1,srv:1},
+  {id:54,name:"医学内容运营 / 医学新媒体",cat:"医学内容教育咨询与研究",bg:"医学、药学、护理、公卫、生物",jd:"医学科普、文献解读、公众号/视频号内容、短视频脚本、直播策划",req:"选题能力、文案能力、热点转化、平台感",layer:"entry",med:3,com:3,wri:4,str:3,dat:1,pm:2,lrn:4,det:2,bus:2,srv:2},
+  {id:55,name:"医学科普作者 / 医学审核",cat:"医学内容教育咨询与研究",bg:"临床、药学、营养、公卫",jd:"撰写或审核疾病百科、药品说明、健康问答、短视频脚本",req:"准确性、通俗化表达、合规意识",layer:"entry",med:3,com:3,wri:4,str:2,dat:1,pm:1,lrn:3,det:3,bus:1,srv:2},
+  {id:56,name:"医学翻译 / 医药翻译",cat:"医学内容教育咨询与研究",bg:"医学、药学、英语强",jd:"翻译临床研究文件、注册资料、医学论文、说明书、培训材料",req:"医学术语、英文、法规格式；适合转医学写作/注册写作",layer:"entry",med:3,com:1,wri:5,str:2,dat:1,pm:1,lrn:3,det:5,bus:1,srv:0},
+  {id:57,name:"医学培训讲师 / 医考老师",cat:"医学内容教育咨询与研究",bg:"临床、护理、药学、中医",jd:"执医、考研、规培、护理、药师课程研发与授课",req:"知识体系强、讲课能力、课程设计",layer:"main",med:4,com:5,wri:3,str:3,dat:1,pm:3,lrn:3,det:2,bus:2,srv:3},
+  {id:58,name:"医药咨询顾问",cat:"医学内容教育咨询与研究",bg:"医学、药学、公卫、高学历背景",jd:"市场研究、准入策略、产品战略、竞品分析、商业尽调、专家访谈",req:"PPT、Excel、英文、商业分析、抗压",layer:"expert",med:3,com:4,wri:4,str:4,dat:3,pm:3,lrn:4,det:2,bus:5,srv:1},
+  {id:59,name:"医药投资 / 投研 / FA",cat:"医学内容教育咨询与研究",bg:"医学、药学、生物、金融复合背景",jd:"评估药企管线、临床数据、市场空间、竞争格局、BD交易和投资机会",req:"读懂临床数据、商业模型、财务、英文",layer:"expert",med:3,com:3,wri:4,str:4,dat:3,pm:2,lrn:4,det:2,bus:5,srv:0},
+  {id:60,name:"政策研究 / 卫生政策 / 药械监管研究",cat:"医学内容教育咨询与研究",bg:"公卫、药事管理、卫生政策、医学/药学博士",jd:"研究医保支付、药械监管、HTA、RWE、医疗服务体系、生物医药产业政策",req:"政策分析、文献综述、定量/定性研究、中英文写作",layer:"expert",med:2,com:3,wri:5,str:2,dat:3,pm:2,lrn:4,det:3,bus:3,srv:1}
+];
+
+const DIM_LABELS = {
+  med:'医学背景', com:'沟通表达', wri:'写作英文', str:'抗压出差',
+  dat:'数据分析', pm:'项目管理', lrn:'学习创新', det:'细节规范',
+  bus:'商业敏感', srv:'服务意识'
+};
+const DIM_COLORS = {
+  med:'#4F46E5', com:'#06B6D4', wri:'#8B5CF6', str:'#EF4444',
+  dat:'#10B981', pm:'#F59E0B', lrn:'#EC4899', det:'#64748B',
+  bus:'#F97316', srv:'#14B8A6'
+};
+
+const LAYER_MAP = {
+  entry: {name:'入门岗', cls:'layer-entry'},
+  main: {name:'主流岗', cls:'layer-main'},
+  growth: {name:'高成长岗', cls:'layer-growth'},
+  expert: {name:'专家岗', cls:'layer-expert'}
+};
+
+// ============================================================
+// QUESTIONS: 27 questions with dimension mapping
+// ============================================================
+const MODULES = [
+  {
+    id: 'basic',
+    title: '基本信息与专业背景',
+    desc: '了解你的学历、专业和临床经验',
+    tag: '模块一 · 4题',
+    questions: [
+      {
+        id: 1, text: '你的最高学历是？', multi: false,
+        options: [
+          {letter:'A', text:'专科', dims:{med:1}},
+          {letter:'B', text:'本科', dims:{med:2}},
+          {letter:'C', text:'硕士', dims:{med:3.5}},
+          {letter:'D', text:'博士', dims:{med:5}}
+        ]
+      },
+      {
+        id: 2, text: '你的专业方向是？', multi: false,
+        options: [
+          {letter:'A', text:'临床医学', dims:{med:5, com:1, srv:1}},
+          {letter:'B', text:'基础医学', dims:{med:3, wri:1, dat:1}},
+          {letter:'C', text:'药学', dims:{med:3, det:1, wri:1}},
+          {letter:'D', text:'护理学', dims:{med:3, srv:2, det:1}},
+          {letter:'E', text:'医学影像/检验', dims:{med:3, det:2, dat:1}},
+          {letter:'F', text:'公共卫生', dims:{med:2, dat:2, bus:1}},
+          {letter:'G', text:'其他', dims:{med:1}}
+        ]
+      },
+      {
+        id: 3, text: '你目前的职业阶段是？', multi: false,
+        options: [
+          {letter:'A', text:'在校学生（大一大二）', dims:{lrn:2}},
+          {letter:'B', text:'在校学生（大三大四及以上）', dims:{lrn:3, med:1}},
+          {letter:'C', text:'规培中', dims:{med:4, str:2}},
+          {letter:'D', text:'已工作1-3年', dims:{med:3, pm:1, str:1}},
+          {letter:'E', text:'已工作3年以上', dims:{med:4, pm:2, str:2}}
+        ]
+      },
+      {
+        id: 4, text: '你是否有临床实习/工作经验？', multi: false,
+        options: [
+          {letter:'A', text:'无', dims:{}},
+          {letter:'B', text:'少于6个月', dims:{med:1, srv:1}},
+          {letter:'C', text:'6个月-1年', dims:{med:2, com:1, srv:1}},
+          {letter:'D', text:'1-3年', dims:{med:3.5, com:1, str:1, srv:1}},
+          {letter:'E', text:'3年以上', dims:{med:5, com:2, str:2, srv:1}}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'personality',
+    title: '性格特质评估',
+    desc: '了解你的性格偏好和工作风格',
+    tag: '模块二 · 8题',
+    questions: [
+      {
+        id: 5, text: '在团队中，你更倾向于？', multi: false,
+        options: [
+          {letter:'A', text:'主导决策，带领团队完成任务', dims:{pm:4, com:2, bus:1}},
+          {letter:'B', text:'积极配合，支持团队成员工作', dims:{srv:2, com:2, det:1}},
+          {letter:'C', text:'独立完成自己负责的部分', dims:{det:2, wri:1}},
+          {letter:'D', text:'提供创意和想法，不参与具体执行', dims:{lrn:2, bus:1}}
+        ]
+      },
+      {
+        id: 6, text: '面对新的工作流程或技术，你会？', multi: false,
+        options: [
+          {letter:'A', text:'主动学习，快速适应并探索优化方法', dims:{lrn:4, bus:1}},
+          {letter:'B', text:'按要求执行，逐渐熟悉掌握', dims:{det:2, lrn:2}},
+          {letter:'C', text:'感到有些困难，需要较多时间适应', dims:{lrn:1, det:1}},
+          {letter:'D', text:'尽量避免改变，偏好熟悉的工作方式', dims:{det:3, lrn:0}}
+        ]
+      },
+      {
+        id: 7, text: '对于需要大量与人沟通的工作，你？', multi: false,
+        options: [
+          {letter:'A', text:'非常喜欢，擅长与人建立联系', dims:{com:5, srv:2}},
+          {letter:'B', text:'可以接受，但不希望是主要工作内容', dims:{com:2, det:1}},
+          {letter:'C', text:'不太喜欢，更愿意与数据/文档打交道', dims:{dat:2, det:2, wri:1}},
+          {letter:'D', text:'非常抗拒，会尽量避免', dims:{dat:2, wri:2, det:3}}
+        ]
+      },
+      {
+        id: 8, text: '处理工作时，你更注重？', multi: false,
+        options: [
+          {letter:'A', text:'结果和效率，快速完成任务', dims:{pm:3, bus:1, str:1}},
+          {letter:'B', text:'细节和质量，确保准确无误', dims:{det:4, wri:1}},
+          {letter:'C', text:'过程和体验，享受工作本身', dims:{srv:2, lrn:1}},
+          {letter:'D', text:'创新和突破，尝试新的方法', dims:{lrn:3, bus:1}}
+        ]
+      },
+      {
+        id: 9, text: '当工作压力很大时，你通常会？', multi: false,
+        options: [
+          {letter:'A', text:'更加专注，把压力转化为动力', dims:{str:5, pm:1}},
+          {letter:'B', text:'按部就班，逐步完成任务', dims:{str:3, det:2}},
+          {letter:'C', text:'感到焦虑，需要他人帮助', dims:{str:1, srv:1}},
+          {letter:'D', text:'选择逃避，拖延到最后一刻', dims:{str:0}}
+        ]
+      },
+      {
+        id: 10, text: '你更喜欢哪种工作节奏？', multi: false,
+        options: [
+          {letter:'A', text:'快节奏，多任务并行', dims:{str:4, pm:3}},
+          {letter:'B', text:'稳定节奏，专注单一任务', dims:{det:3, wri:1}},
+          {letter:'C', text:'灵活节奏，有松有紧', dims:{lrn:2, pm:1}},
+          {letter:'D', text:'慢节奏，有充足的思考时间', dims:{det:2, dat:1, wri:1}}
+        ]
+      },
+      {
+        id: 11, text: '对于重复性的工作，你？', multi: false,
+        options: [
+          {letter:'A', text:'能够耐心完成，但希望有变化', dims:{det:3, lrn:1, str:1}},
+          {letter:'B', text:'非常擅长，能做到精益求精', dims:{det:5}},
+          {letter:'C', text:'感到枯燥，容易分心', dims:{lrn:2, com:1}},
+          {letter:'D', text:'完全无法忍受', dims:{lrn:2, bus:1, str:0}}
+        ]
+      },
+      {
+        id: 12, text: '在做决策时，你更依赖？', multi: false,
+        options: [
+          {letter:'A', text:'逻辑分析和数据支持', dims:{dat:4, det:1}},
+          {letter:'B', text:'直觉和经验判断', dims:{med:1, com:1}},
+          {letter:'C', text:'他人的建议和意见', dims:{com:2, srv:1}},
+          {letter:'D', text:'风险评估和利弊权衡', dims:{bus:2, det:1, dat:1}}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ability',
+    title: '能力自评',
+    desc: '评估你的核心能力水平',
+    tag: '模块三 · 7题',
+    questions: [
+      {
+        id: 13, text: '你的文字表达能力如何？', multi: false,
+        options: [
+          {letter:'A', text:'非常优秀，擅长撰写专业文档和报告', dims:{wri:5}},
+          {letter:'B', text:'良好，能够清晰准确地表达观点', dims:{wri:3}},
+          {letter:'C', text:'一般，基本满足工作需要', dims:{wri:1}},
+          {letter:'D', text:'较弱，需要较多改进', dims:{wri:0}}
+        ]
+      },
+      {
+        id: 14, text: '你的口头表达和演讲能力如何？', multi: false,
+        options: [
+          {letter:'A', text:'非常优秀，擅长公众演讲和学术交流', dims:{com:5}},
+          {letter:'B', text:'良好，能够清晰地进行口头汇报', dims:{com:3}},
+          {letter:'C', text:'一般，在熟悉的人面前可以表达清楚', dims:{com:1}},
+          {letter:'D', text:'较弱，容易紧张和表达不清', dims:{com:0}}
+        ]
+      },
+      {
+        id: 15, text: '你的数据分析能力如何？', multi: false,
+        options: [
+          {letter:'A', text:'非常优秀，熟练使用Excel/SPSS等工具', dims:{dat:5}},
+          {letter:'B', text:'良好，能够进行基本的数据统计和分析', dims:{dat:3}},
+          {letter:'C', text:'一般，只能处理简单的数据', dims:{dat:1}},
+          {letter:'D', text:'较弱，几乎不具备数据分析能力', dims:{dat:0}}
+        ]
+      },
+      {
+        id: 16, text: '你的学习能力和接受新事物的速度？', multi: false,
+        options: [
+          {letter:'A', text:'非常快，能够快速掌握新的知识和技能', dims:{lrn:5}},
+          {letter:'B', text:'较快，经过学习可以掌握大部分内容', dims:{lrn:3}},
+          {letter:'C', text:'一般，需要一定时间和练习', dims:{lrn:1}},
+          {letter:'D', text:'较慢，需要反复学习才能掌握', dims:{lrn:0}}
+        ]
+      },
+      {
+        id: 17, text: '你的组织协调和项目管理能力？', multi: false,
+        options: [
+          {letter:'A', text:'非常优秀，有丰富的项目管理经验', dims:{pm:5}},
+          {letter:'B', text:'良好，能够组织小型活动和项目', dims:{pm:3}},
+          {letter:'C', text:'一般，在他人指导下可以完成', dims:{pm:1}},
+          {letter:'D', text:'较弱，不擅长组织和协调', dims:{pm:0}}
+        ]
+      },
+      {
+        id: 18, text: '你的英语能力如何？', multi: false,
+        options: [
+          {letter:'A', text:'流利，能够阅读专业文献和进行口语交流', dims:{wri:3, bus:1}},
+          {letter:'B', text:'良好，能够阅读专业文献', dims:{wri:1.5}},
+          {letter:'C', text:'一般，能够进行简单的阅读和交流', dims:{wri:0.5}},
+          {letter:'D', text:'较弱，几乎不能使用英语', dims:{wri:0}}
+        ]
+      },
+      {
+        id: 19, text: '你的抗压能力和情绪管理能力？', multi: false,
+        options: [
+          {letter:'A', text:'非常强，能够承受高强度的工作压力', dims:{str:5}},
+          {letter:'B', text:'较强，能够应对一般的工作压力', dims:{str:3}},
+          {letter:'C', text:'一般，压力过大时会影响工作效率', dims:{str:1}},
+          {letter:'D', text:'较弱，容易被压力影响情绪', dims:{str:0}}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'expectation',
+    title: '职业期望',
+    desc: '了解你对转行的期望和现实考量',
+    tag: '模块四 · 5题',
+    questions: [
+      {
+        id: 20, text: '你转行最主要的原因是？', multi: true, hint: '可多选',
+        options: [
+          {letter:'A', text:'工作强度大，经常加班值夜班', dims:{str:-1, srv:1}},
+          {letter:'B', text:'薪资待遇不满意', dims:{bus:1}},
+          {letter:'C', text:'职业发展空间有限', dims:{bus:1, lrn:1}},
+          {letter:'D', text:'医患关系紧张', dims:{str:-1}},
+          {letter:'E', text:'对临床工作失去兴趣', dims:{}},
+          {letter:'F', text:'追求更好的工作生活平衡', dims:{str:-1, srv:1}},
+          {letter:'G', text:'其他', dims:{}}
+        ]
+      },
+      {
+        id: 21, text: '你期望的年薪范围是？', multi: false,
+        options: [
+          {letter:'A', text:'10-20万', dims:{bus:0}},
+          {letter:'B', text:'20-30万', dims:{bus:1}},
+          {letter:'C', text:'30-50万', dims:{bus:2.5}},
+          {letter:'D', text:'50万以上', dims:{bus:4}}
+        ]
+      },
+      {
+        id: 22, text: '你对工作地点的要求是？', multi: false,
+        options: [
+          {letter:'A', text:'一线城市', dims:{bus:2, str:1}},
+          {letter:'B', text:'新一线城市', dims:{bus:1}},
+          {letter:'C', text:'二线城市', dims:{}},
+          {letter:'D', text:'不限', dims:{}}
+        ]
+      },
+      {
+        id: 23, text: '你更看重工作的哪些方面？', multi: true, hint: '可多选',
+        options: [
+          {letter:'A', text:'薪资待遇', dims:{bus:2}},
+          {letter:'B', text:'工作生活平衡', dims:{str:-1}},
+          {letter:'C', text:'职业发展前景', dims:{lrn:1, bus:1}},
+          {letter:'D', text:'工作稳定性', dims:{det:1}},
+          {letter:'E', text:'专业相关性', dims:{med:2}},
+          {letter:'F', text:'工作环境和氛围', dims:{}},
+          {letter:'G', text:'社会价值和成就感', dims:{srv:1}}
+        ]
+      },
+      {
+        id: 24, text: '你是否愿意为了转行进行额外的学习和培训？', multi: false,
+        options: [
+          {letter:'A', text:'非常愿意，愿意投入大量时间和精力', dims:{lrn:4, bus:1}},
+          {letter:'B', text:'愿意，可以接受短期的培训', dims:{lrn:2}},
+          {letter:'C', text:'不太愿意，希望能够直接转行', dims:{lrn:0, det:1}},
+          {letter:'D', text:'完全不愿意', dims:{}}
+        ]
+      }
+    ]
+  },
+  {
+    id: 'interest',
+    title: '兴趣偏好',
+    desc: '了解你的兴趣方向和偏好场景',
+    tag: '模块五 · 3题',
+    questions: [
+      {
+        id: 25, text: '以下哪种工作内容最吸引你？', multi: false,
+        options: [
+          {letter:'A', text:'学术研究和知识传播', dims:{wri:2, med:1, lrn:1}},
+          {letter:'B', text:'与人沟通和交流', dims:{com:3, srv:2}},
+          {letter:'C', text:'数据分析和问题解决', dims:{dat:3, det:1}},
+          {letter:'D', text:'项目管理和组织协调', dims:{pm:3, str:1}},
+          {letter:'E', text:'创意设计和产品开发', dims:{lrn:3, bus:2}}
+        ]
+      },
+      {
+        id: 26, text: '你更倾向于在什么类型的企业工作？', multi: false,
+        options: [
+          {letter:'A', text:'大型外资药企/医疗器械公司', dims:{bus:2, wri:1, str:1}},
+          {letter:'B', text:'国内知名药企/医疗科技公司', dims:{bus:1}},
+          {letter:'C', text:'医院/医疗机构', dims:{med:1, srv:1}},
+          {letter:'D', text:'咨询公司/金融机构', dims:{bus:3, dat:1}},
+          {letter:'E', text:'创业公司', dims:{lrn:2, bus:1, str:1}}
+        ]
+      },
+      {
+        id: 27, text: '你对出差的接受程度是？', multi: false,
+        options: [
+          {letter:'A', text:'可以接受频繁出差（每月10天以上）', dims:{str:5, com:1}},
+          {letter:'B', text:'可以接受偶尔出差（每月5-10天）', dims:{str:3}},
+          {letter:'C', text:'可以接受少量出差（每月5天以下）', dims:{str:1}},
+          {letter:'D', text:'完全不能接受出差', dims:{str:-2, det:1}}
+        ]
+      }
+    ]
+  }
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let currentModule = 0;
+let answers = {}; // { questionId: [optionLetter, ...] }
+
+function startQuiz() {
+  document.getElementById('pageWelcome').classList.remove('active');
+  document.getElementById('pageQuiz').classList.add('active');
+  document.getElementById('progressBar').style.display = 'block';
+  currentModule = 0;
+  answers = {};
+  renderModule(0);
+}
+
+function renderModule(modIdx) {
+  currentModule = modIdx;
+  const mod = MODULES[modIdx];
+  const quizPage = document.getElementById('pageQuiz');
+  const progressFill = document.getElementById('progressFill');
+
+  // Update progress
+  const pct = Math.round((modIdx / 5) * 100);
+  progressFill.style.width = pct + '%';
+  document.querySelectorAll('.progress-step').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i < modIdx) el.classList.add('done');
+    if (i === modIdx) el.classList.add('active');
+  });
+
+  let html = `<div class="module-header fade-in-up">
+    <span class="module-tag">${mod.tag}</span>
+    <h2>${mod.title}</h2>
+    <p>${mod.desc}</p>
+  </div>`;
+
+  mod.questions.forEach(q => {
+    const isAnswered = answers[q.id] && answers[q.id].length > 0;
+    html += `<div class="question-card ${isAnswered ? 'answered' : ''}" id="qcard-${q.id}">
+      <span class="q-number">${q.id}</span>
+      <span class="q-text">${q.text}</span>
+      ${q.hint ? `<span class="q-hint">${q.hint}</span>` : ''}
+      <div class="options-group">`;
+
+    q.options.forEach(opt => {
+      const isSelected = answers[q.id] && answers[q.id].includes(opt.letter);
+      const selClass = q.multi ? (isSelected ? ' multi-selected' : '') : (isSelected ? ' selected' : '');
+      html += `<div class="option-item${selClass}" onclick="selectOption(${q.id}, '${opt.letter}', ${q.multi})">
+        <span class="option-letter">${opt.letter}</span>
+        <span class="option-text">${opt.text}</span>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  html += `<div class="nav-buttons">
+    <button class="btn btn-outline" onclick="prevModule()" ${modIdx === 0 ? 'style="visibility:hidden"' : ''}>
+      ← 上一页
+    </button>
+    <button class="btn btn-primary" onclick="nextModule()" id="nextBtn">
+      ${modIdx < 4 ? '下一页 →' : '查看结果 🎯'}
+    </button>
+  </div>`;
+
+  quizPage.innerHTML = html;
+  quizPage.scrollTop = 0;
+}
+
+function selectOption(qId, letter, isMulti) {
+  if (isMulti) {
+    if (!answers[qId]) answers[qId] = [];
+    const idx = answers[qId].indexOf(letter);
+    if (idx >= 0) {
+      answers[qId].splice(idx, 1);
+    } else {
+      answers[qId].push(letter);
+    }
+  } else {
+    answers[qId] = [letter];
+  }
+  renderModule(currentModule);
+}
+
+function prevModule() {
+  if (currentModule > 0) renderModule(currentModule - 1);
+}
+
+function nextModule() {
+  // Validate current module
+  const mod = MODULES[currentModule];
+  const unanswered = mod.questions.filter(q => !answers[q.id] || answers[q.id].length === 0);
+  if (unanswered.length > 0) {
+    const firstUn = document.getElementById('qcard-' + unanswered[0].id);
+    if (firstUn) {
+      firstUn.style.borderColor = 'var(--danger)';
+      firstUn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { firstUn.style.borderColor = ''; }, 2000);
+    }
+    return;
+  }
+
+  if (currentModule < 4) {
+    renderModule(currentModule + 1);
+  } else {
+    showResults();
+  }
+}
+
+// ============================================================
+// SCORING & MATCHING
+// ============================================================
+function computeDimensionScores() {
+  const dims = {med:0, com:0, wri:0, str:0, dat:0, pm:0, lrn:0, det:0, bus:0, srv:0};
+  const dimMax = {med:0, com:0, wri:0, str:0, dat:0, pm:0, lrn:0, det:0, bus:0, srv:0};
+
+  MODULES.forEach(mod => {
+    mod.questions.forEach(q => {
+      const selected = answers[q.id] || [];
+      selected.forEach(letter => {
+        const opt = q.options.find(o => o.letter === letter);
+        if (opt && opt.dims) {
+          for (const [k, v] of Object.entries(opt.dims)) {
+            if (dims.hasOwnProperty(k)) {
+              dims[k] += v;
+            }
+          }
+        }
+      });
+      // Track max possible per dim
+      q.options.forEach(opt => {
+        if (opt.dims) {
+          for (const [k, v] of Object.entries(opt.dims)) {
+            if (dimMax.hasOwnProperty(k) && v > dimMax[k]) {
+              dimMax[k] = Math.max(dimMax[k], v);
+            }
+          }
+        }
+      });
+    });
+  });
+
+  // Normalize to 0-5 scale
+  // Estimate theoretical max for each dimension based on best possible answers
+  const theoreticalMax = {
+    med: 15, com: 12, wri: 12, str: 14, dat: 10,
+    pm: 10, lrn: 10, det: 10, bus: 10, srv: 8
+  };
+
+  const normalized = {};
+  for (const k of Object.keys(dims)) {
+    const maxVal = theoreticalMax[k] || 10;
+    normalized[k] = Math.max(0, Math.min(5, (dims[k] / maxVal) * 5));
+  }
+  return { raw: dims, normalized };
+}
+
+function matchJobs(normScores) {
+  const results = JOBS.map(job => {
+    let weightedSum = 0;
+    let maxPossible = 0;
+
+    const dims = ['med','com','wri','str','dat','pm','lrn','det','bus','srv'];
+    // Weight: give more weight to dimensions that the job requires more
+    const weights = {med:1, com:1, wri:1, str:1, dat:1, pm:1, lrn:1, det:1, bus:1, srv:1};
+
+    dims.forEach(d => {
+      const jobReq = job[d]; // 0-5 how much this job needs this dim
+      const userScore = normScores[d]; // 0-5 user's score
+      // Score: how well user matches job's requirement
+      // If job requires high (5) and user has high (5) → perfect
+      // If job requires low (0) and user has anything → neutral
+      // If job requires high (5) and user has low (0) → bad
+      if (jobReq > 0) {
+        const match = 1 - Math.abs(jobReq - userScore) / 5;
+        weightedSum += match * jobReq; // weight by job importance
+        maxPossible += jobReq;
+      }
+    });
+
+    const matchPct = maxPossible > 0 ? Math.round((weightedSum / maxPossible) * 100) : 0;
+    return { ...job, matchPct };
+  });
+
+  return results.sort((a, b) => b.matchPct - a.matchPct);
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  document.getElementById('pageQuiz').classList.remove('active');
+  document.getElementById('pageResults').classList.add('active');
+  document.getElementById('progressFill').style.width = '100%';
+  document.querySelectorAll('.progress-step').forEach(el => {
+    el.classList.remove('active');
+    el.classList.add('done');
+  });
+
+  const { raw, normalized } = computeDimensionScores();
+  const ranked = matchJobs(normalized);
+  const topJobs = ranked.slice(0, 10);
+  const topDim = getTopDim(normalized);
+
+  let html = `
+  <div class="results-header fade-in-up">
+    <h1>🎯 你的岗位匹配结果</h1>
+    <p>基于27道题的10维能力画像分析，为你匹配最合适的转行方向</p>
+  </div>
+
+  <div class="summary-cards fade-in-up">
+    <div class="summary-card">
+      <div class="sc-value">${ranked.filter(j => j.matchPct >= 70).length}</div>
+      <div class="sc-label">高匹配岗位</div>
+    </div>
+    <div class="summary-card">
+      <div class="sc-value">${normalized.med >= 3 ? '强' : normalized.med >= 1.5 ? '中' : '弱'}</div>
+      <div class="sc-label">医学背景</div>
+    </div>
+    <div class="summary-card">
+      <div class="sc-value">${topDim.label}</div>
+      <div class="sc-label">最强维度 (${topDim.val.toFixed(1)})</div>
+    </div>
+  </div>
+
+  <div class="dimension-section fade-in-up">
+    <h3>📊 你的能力维度画像</h3>
+    <div class="dimension-bars">`;
+
+  const dims = ['med','com','wri','str','dat','pm','lrn','det','bus','srv'];
+  dims.forEach(d => {
+    const val = normalized[d];
+    const pct = Math.round(val / 5 * 100);
+    const color = DIM_COLORS[d];
+    html += `<div class="dim-row">
+      <span class="dim-label">${DIM_LABELS[d]}</span>
+      <div class="dim-bar-track">
+        <div class="dim-bar-fill" style="width:${pct}%;background:${color};" data-score="${val.toFixed(1)}"></div>
+      </div>
+      <span class="dim-value" style="color:${color}">${val.toFixed(1)}</span>
+    </div>`;
+  });
+
+  html += `</div></div>
+
+  <div class="job-reco-section fade-in-up">
+    <h3>🏆 Top 10 推荐岗位</h3>`;
+
+  topJobs.forEach((job, idx) => {
+    const rankCls = idx < 3 ? `rank-${idx+1}` : 'rank-other';
+    const matchCls = job.matchPct >= 70 ? 'high' : job.matchPct >= 50 ? 'medium' : 'low';
+    const matchColor = job.matchPct >= 70 ? '#10B981' : job.matchPct >= 50 ? '#F59E0B' : '#EF4444';
+    const layerInfo = LAYER_MAP[job.layer];
+
+    // Build matching dimension tags
+    const strongDims = dims.filter(d => job[d] >= 4).map(d => DIM_LABELS[d]);
+
+    html += `<div class="job-card" onclick="showJobDetail(${job.id})">
+      <div class="rank-badge ${rankCls}">${idx+1}</div>
+      <div class="card-main">
+        <div class="job-name">
+          ${job.name}
+          <span class="layer-tag ${layerInfo.cls}">${layerInfo.name}</span>
+        </div>
+        <div class="job-category">${job.cat}</div>
+        <div class="match-score ${matchCls}">
+          匹配度 ${job.matchPct}%
+          <span class="match-bar"><span class="match-bar-fill" style="width:${job.matchPct}%;background:${matchColor}"></span></span>
+        </div>
+        <div class="job-desc">${job.jd.substring(0, 60)}${job.jd.length > 60 ? '...' : ''}</div>
+        <div class="job-tags">
+          ${strongDims.map(t => `<span class="job-tag">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>
+
+  <div class="job-reco-section fade-in-up">
+    <h3>📂 按大类浏览</h3>`;
+
+  const categories = [...new Set(JOBS.map(j => j.cat))];
+  categories.forEach(cat => {
+    const catJobs = ranked.filter(j => j.cat === cat).slice(0, 3);
+    html += `<div class="category-group">
+      <div class="category-group-title">${cat}（Top 3）</div>`;
+    catJobs.forEach(job => {
+      const matchCls = job.matchPct >= 70 ? 'high' : job.matchPct >= 50 ? 'medium' : 'low';
+      html += `<div class="job-card" onclick="showJobDetail(${job.id})" style="padding:14px 20px;">
+        <div class="card-main" style="margin-left:0;">
+          <div class="job-name" style="font-size:14px;">
+            ${job.name}
+            <span class="match-score ${matchCls}" style="font-size:12px;margin-left:auto;">${job.matchPct}%</span>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `</div>
+  <div style="text-align:center;margin-top:20px;">
+    <button class="btn btn-outline" onclick="restartQuiz()">重新测评</button>
+  </div>`;
+
+  document.getElementById('pageResults').innerHTML = html;
+}
+
+function getTopDim(norm) {
+  const dims = ['med','com','wri','str','dat','pm','lrn','det','bus','srv'];
+  let topD = 'med', topV = 0;
+  dims.forEach(d => { if (norm[d] > topV) { topV = norm[d]; topD = d; } });
+  return { key: topD, label: DIM_LABELS[topD], val: topV };
+}
+
+function showJobDetail(jobId) {
+  const job = JOBS.find(j => j.id === jobId);
+  if (!job) return;
+  const { normalized } = computeDimensionScores();
+  const ranked = matchJobs(normalized);
+  const matchPct = ranked.find(j => j.id === jobId).matchPct;
+  const layerInfo = LAYER_MAP[job.layer];
+  const dims = ['med','com','wri','str','dat','pm','lrn','det','bus','srv'];
+
+  let html = `<button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">${job.name}</div>
+    <div class="modal-category">${job.cat} · <span class="layer-tag ${layerInfo.cls}">${layerInfo.name}</span> · 匹配度 ${matchPct}%</div>
+
+    <div class="modal-section">
+      <h4>📝 核心职责</h4>
+      <p>${job.jd}</p>
+    </div>
+    <div class="modal-section">
+      <h4>🎓 适合背景</h4>
+      <p>${job.bg}</p>
+    </div>
+    <div class="modal-section">
+      <h4>📋 任职要求</h4>
+      <p>${job.req}</p>
+    </div>
+    <div class="modal-section">
+      <h4>📊 岗位维度要求 vs 你的匹配度</h4>
+      <div class="modal-dims">`;
+
+  dims.forEach(d => {
+    const req = job[d];
+    const userVal = normalized[d];
+    const matchDim = req > 0 ? Math.max(0, 1 - Math.abs(req - userVal) / 5) : 1;
+    const fillColor = matchDim >= 0.7 ? '#10B981' : matchDim >= 0.4 ? '#F59E0B' : '#EF4444';
+
+    html += `<div class="modal-dim-item">
+      <span class="modal-dim-label">${DIM_LABELS[d]}</span>
+      <div class="modal-dim-dots">`;
+    for (let i = 0; i < 5; i++) {
+      html += `<div class="modal-dim-dot ${i < req ? 'filled' : ''}"></div>`;
+    }
+    html += `</div>
+      <span style="font-size:12px;color:${fillColor};margin-left:4px;">${req > 0 ? Math.round(matchDim * 100) + '%' : '-'}</span>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+
+  // Related jobs in same category
+  const related = JOBS.filter(j => j.cat === job.cat && j.id !== job.id).slice(0, 3);
+  if (related.length > 0) {
+    html += `<div class="modal-section">
+      <h4>🔗 同类岗位</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">`;
+    related.forEach(r => {
+      const rMatch = ranked.find(j => j.id === r.id);
+      html += `<span class="job-tag" style="cursor:pointer;" onclick="showJobDetail(${r.id})">${r.name} (${rMatch.matchPct}%)</span>`;
+    });
+    html += `</div></div>`;
+  }
+
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('jobModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('jobModal').classList.remove('active');
+}
+
+function restartQuiz() {
+  document.getElementById('pageResults').classList.remove('active');
+  document.getElementById('pageWelcome').classList.add('active');
+  document.getElementById('progressBar').style.display = 'none';
+  answers = {};
+  currentModule = 0;
+}
+
+// Close modal on overlay click
+document.getElementById('jobModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
